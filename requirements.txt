@@ -1,0 +1,5 @@
+# Dev / validation tooling for samples (not production runtime)
+azure-identity>=1.15.0
+azure-storage-blob>=12.19.0
+pyyaml>=6.0
+great-expectations>=0.18.0

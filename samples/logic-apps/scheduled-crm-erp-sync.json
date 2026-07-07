@@ -1,0 +1,79 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Scheduled CRM → ERP order sync — illustrative Logic App for VMO client integration"
+  },
+  "parameters": {
+    "crmBaseUrl": { "type": "String", "defaultValue": "https://api.client-crm.example.com" },
+    "erpWebhookUrl": { "type": "String", "defaultValue": "https://apim.vmo-client.azure-api.net/erp/orders" }
+  },
+  "triggers": {
+    "Every_15_minutes": {
+      "recurrence": {
+        "frequency": "Minute",
+        "interval": 15,
+        "timeZone": "SE Asia Standard Time"
+      },
+      "type": "Recurrence"
+    }
+  },
+  "actions": {
+    "Get_OAuth_token": {
+      "runAfter": {},
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@{parameters('crmBaseUrl')}/oauth/token",
+        "headers": { "Content-Type": "application/x-www-form-urlencoded" },
+        "body": "grant_type=client_credentials&scope=orders.read"
+      }
+    },
+    "List_updated_orders": {
+      "runAfter": { "Get_OAuth_token": [ "Succeeded" ] },
+      "type": "Http",
+      "inputs": {
+        "method": "GET",
+        "uri": "@{parameters('crmBaseUrl')}/v1/orders?status=pending&updated_since=@{addMinutes(utcNow(), -20)}",
+        "headers": {
+          "Authorization": "Bearer @{body('Get_OAuth_token')?['access_token']}"
+        }
+      }
+    },
+    "For_each_order": {
+      "foreach": "@body('List_updated_orders')?['items']",
+      "actions": {
+        "Transform_to_canonical": {
+          "type": "Compose",
+          "inputs": {
+            "order_id": "@{items('For_each_order')?['id']}",
+            "customer_ref": "@{items('For_each_order')?['account_id']}",
+            "currency": "@{items('For_each_order')?['currency']}",
+            "lines": "@items('For_each_order')?['line_items']",
+            "source_system": "crm",
+            "ingested_at": "@{utcNow()}"
+          }
+        },
+        "POST_to_ERP_via_APIM": {
+          "runAfter": { "Transform_to_canonical": [ "Succeeded" ] },
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@parameters('erpWebhookUrl')",
+            "headers": {
+              "Content-Type": "application/json",
+              "Ocp-Apim-Subscription-Key": "@{appsetting('APIM_SUBSCRIPTION_KEY')}",
+              "X-Correlation-Id": "@{guid()}"
+            },
+            "body": "@outputs('Transform_to_canonical')"
+          },
+          "runtimeConfiguration": {
+            "retryPolicy": { "type": "exponential", "count": 3, "interval": "PT30S" }
+          }
+        }
+      },
+      "runAfter": { "List_updated_orders": [ "Succeeded" ] },
+      "type": "Foreach"
+    }
+  }
+}

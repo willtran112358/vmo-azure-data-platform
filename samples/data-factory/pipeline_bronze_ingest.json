@@ -1,0 +1,54 @@
+{
+  "name": "pl_bronze_ingest_client_files",
+  "properties": {
+    "description": "Batch ingest partner SFTP drops into ADLS Bronze — watermark on file modified time",
+    "activities": [
+      {
+        "name": "Lookup watermark",
+        "type": "Lookup",
+        "dependsOn": [],
+        "policy": { "timeout": "0.00:05:00", "retry": 2 },
+        "typeProperties": {
+          "source": { "type": "AzureSqlSource", "sqlReaderQuery": "SELECT last_watermark FROM etl.control_watermark WHERE pipeline_name = 'bronze_ingest'" },
+          "dataset": { "referenceName": "ds_control_metadata", "type": "DatasetReference" }
+        }
+      },
+      {
+        "name": "Copy SFTP to Bronze",
+        "type": "Copy",
+        "dependsOn": [{ "activity": "Lookup watermark", "dependencyConditions": [ "Succeeded" ] }],
+        "policy": { "timeout": "0.30:00:00", "retry": 1 },
+        "typeProperties": {
+          "source": {
+            "type": "SftpReadSettings",
+            "recursive": true,
+            "modifiedDatetimeStart": "@activity('Lookup watermark').output.firstRow.last_watermark",
+            "modifiedDatetimeEnd": "@utcnow()"
+          },
+          "sink": {
+            "type": "ParquetSink",
+            "storeSettings": { "type": "AzureBlobFSWriteSettings" }
+          },
+          "enableStaging": false,
+          "translator": { "type": "TabularTranslator", "typeConversion": true }
+        },
+        "inputs": [{ "referenceName": "ds_sftp_partner_drop", "type": "DatasetReference" }],
+        "outputs": [{ "referenceName": "ds_adls_bronze_parquet", "type": "DatasetReference" }]
+      },
+      {
+        "name": "Update watermark",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [{ "activity": "Copy SFTP to Bronze", "dependencyConditions": [ "Succeeded" ] }],
+        "typeProperties": {
+          "storedProcedureName": "etl.usp_update_watermark",
+          "storedProcedureParameters": {
+            "pipeline_name": { "value": "bronze_ingest", "type": "String" },
+            "new_watermark": { "value": "@utcnow()", "type": "DateTime" }
+          }
+        },
+        "linkedServiceName": { "referenceName": "ls_metadata_sql", "type": "LinkedServiceReference" }
+      }
+    ],
+    "annotations": [ "medallion:bronze", "client:vmo-retail", "owner:data-engineering" ]
+  }
+}

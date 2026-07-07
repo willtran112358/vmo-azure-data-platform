@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.egg-info/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Azure local secrets
+local.settings.json
+*.publishsettings
+secrets.bicepparam
+
+# OS
+.DS_Store
+Thumbs.db

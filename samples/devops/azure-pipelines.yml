@@ -1,0 +1,57 @@
+# Azure DevOps — deploy Bicep + ADF + Logic Apps to dev/staging/prod
+trigger:
+  branches:
+    include: [ main ]
+  paths:
+    include:
+      - samples/iac/**
+      - samples/data-factory/**
+      - samples/logic-apps/**
+
+variables:
+  azureServiceConnection: vmo-sc-data-platform
+  resourceGroup: rg-vmo-dp-dev
+  location: southeastasia
+
+stages:
+  - stage: Validate
+    jobs:
+      - job: BicepBuild
+        pool: { vmImage: ubuntu-latest }
+        steps:
+          - task: AzureCLI@2
+            displayName: Bicep build what-if
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az bicep build --file samples/iac/main.bicep
+                az deployment group what-if \
+                  --resource-group $(resourceGroup) \
+                  --template-file samples/iac/main.bicep \
+                  --parameters environment=dev projectCode=vmo-dp
+
+  - stage: DeployDev
+    dependsOn: Validate
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: Deploy
+        environment: vmo-dp-dev
+        pool: { vmImage: ubuntu-latest }
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureResourceManagerTemplateDeployment@3
+                  displayName: Deploy Bicep main
+                  inputs:
+                    deploymentScope: Resource Group
+                    azureResourceManagerConnection: $(azureServiceConnection)
+                    subscriptionId: $(AZURE_SUBSCRIPTION_ID)
+                    action: Create Or Update Resource Group
+                    resourceGroupName: $(resourceGroup)
+                    location: $(location)
+                    templateLocation: Linked artifact
+                    csmFile: samples/iac/main.bicep
+                    overrideParameters: -environment dev -projectCode vmo-dp

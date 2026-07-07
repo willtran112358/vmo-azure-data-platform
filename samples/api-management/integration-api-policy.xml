@@ -1,0 +1,42 @@
+<!--
+  APIM inbound policy — OAuth2 JWT validation + rate limit + correlation ID
+  Apply at API or operation scope in Azure API Management
+-->
+<policies>
+  <inbound>
+    <base />
+    <set-header name="X-Correlation-Id" exists-action="skip">
+      <value>@(context.RequestId.ToString())</value>
+    </set-header>
+    <validate-jwt header-name="Authorization" failed-validation-httpcode="401" require-scheme="Bearer">
+      <openid-config url="https://login.microsoftonline.com/{{tenant-id}}/v2.0/.well-known/openid-configuration" />
+      <audiences>
+        <audience>api://vmo-data-platform</audience>
+      </audiences>
+    </validate-jwt>
+    <rate-limit-by-key calls="1000" renewal-period="60" counter-key="@(context.Subscription.Id)" />
+    <quota-by-key calls="50000" renewal-period="86400" counter-key="@(context.Subscription.Id)" />
+    <set-backend-service base-url="https://func-vmo-integration.azurewebsites.net/api" />
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+    <set-header name="X-Processed-By" exists-action="override">
+      <value>VMO-APIM</value>
+    </set-header>
+  </outbound>
+  <on-error>
+    <base />
+    <return-response>
+      <set-status code="500" reason="Integration error" />
+      <set-body>@{
+        return new JObject(
+          new JProperty("error", context.LastError.Message),
+          new JProperty("correlationId", context.RequestId.ToString())
+        ).ToString();
+      }</set-body>
+    </return-response>
+  </on-error>
+</policies>
