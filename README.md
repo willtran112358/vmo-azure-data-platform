@@ -20,11 +20,11 @@
 | | |
 |---|---|
 | **Region** | Azure Southeast Asia |
-| **Stack** | Logic Apps · Event Grid · APIM · ADF · ADLS Gen2 · Fabric · Purview · Power BI |
+| **Stack** | Logic Apps · Event Grid · APIM · ADF · ADLS Gen2 · Fabric · Purview · Azure ML · Azure OpenAI · AI Search · Power BI |
 | **Patterns** | API · event-driven · scheduled batch · medallion Bronze / Silver / Gold |
 | **Ops** | Bicep IaC · Azure DevOps · App Insights · Log Analytics |
 
-Connects CRM, ERP, partner SFTP, and REST APIs into a **governed lakehouse** with GDPR controls, lineage, and automated deployment.
+Connects CRM, ERP, partner SFTP, and REST APIs into a **governed lakehouse** with GDPR controls, lineage, automated deployment, and an **AI-ready data layer** for ML and LLM applications.
 
 ---
 
@@ -65,6 +65,12 @@ flowchart TB
         PBI["Power BI"]:::serve
     end
 
+    subgraph AI["AI / ML"]
+        AML["Azure ML"]:::fabric
+        AOAI["Azure OpenAI"]:::serve
+        AIS["Azure AI Search"]:::serve
+    end
+
     subgraph GOV["Governance"]
         PUR["Purview"]:::gov
         KV["Key Vault"]:::gov
@@ -78,6 +84,9 @@ flowchart TB
     LA --> BRZ
     ADF --> BRZ
     BRZ --> LH --> SLV --> WH --> GLD --> PBI
+    SLV --> AML
+    GLD --> AML
+    GLD --> AIS --> AOAI
     LA -.-> DLQ
     ADF -.-> DLQ
     PUR -.-> BRZ & SLV & GLD
@@ -86,6 +95,39 @@ flowchart TB
 ```
 
 → Full design: [`docs/03-to-be-azure-architecture.md`](docs/03-to-be-azure-architecture.md)
+
+---
+
+## AI / ML / LLM integration
+
+The same Azure platform can support **predictive ML**, **RAG**, and **LLM-powered APIs** without creating a second stack.
+
+```mermaid
+flowchart LR
+    classDef data fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20
+    classDef ml fill:#EDE7F6,stroke:#5E35B1,color:#311B92
+    classDef llm fill:#E3F2FD,stroke:#1565C0,color:#0D47A1
+
+    SLV["Silver / Gold data"]:::data
+    FEAT["Customer 360 / feature tables"]:::data
+    CORPUS["Chunked knowledge corpus"]:::data
+    AML2["Azure ML training + batch inference"]:::ml
+    IDX["Azure AI Search vector index"]:::llm
+    AOAI2["Azure OpenAI"]:::llm
+    API["LLM / ML API via APIM"]:::llm
+
+    SLV --> FEAT --> AML2 --> API
+    SLV --> CORPUS --> IDX --> AOAI2 --> API
+```
+
+| Capability | Azure services | Sample |
+|------------|----------------|--------|
+| Feature engineering + batch scoring | Fabric, Azure ML, SQL | [`samples/ai/sql_gold_customer360_features.sql`](samples/ai/sql_gold_customer360_features.sql) |
+| RAG ingestion and indexing | Python, Azure OpenAI, AI Search | [`samples/ai/python_rag_index_pipeline.py`](samples/ai/python_rag_index_pipeline.py) |
+| LLM corpus prep | PySpark on Fabric | [`samples/ai/pyspark_prepare_llm_corpus.py`](samples/ai/pyspark_prepare_llm_corpus.py) |
+| ML orchestration | Azure ML pipeline YAML | [`samples/ai/aml_batch_inference_pipeline.yml`](samples/ai/aml_batch_inference_pipeline.yml) |
+
+→ Full guide: [`docs/10-ai-ml-llm-platform.md`](docs/10-ai-ml-llm-platform.md)
 
 ---
 
@@ -320,6 +362,7 @@ xychart-beta
 | [`docs/06-cicd-iac-devops.md`](docs/06-cicd-iac-devops.md) | CI/CD |
 | [`docs/07-monitoring-reliability.md`](docs/07-monitoring-reliability.md) | Observability |
 | [`docs/09-etl-engineering-pipeline.md`](docs/09-etl-engineering-pipeline.md) | **ETL code — Python / PySpark / SQL** |
+| [`docs/10-ai-ml-llm-platform.md`](docs/10-ai-ml-llm-platform.md) | **AI / ML / LLM architecture and code** |
 
 ---
 

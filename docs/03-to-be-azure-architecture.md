@@ -15,6 +15,7 @@
 | 5 | **Everything as code** | Bicep, ADF JSON, pipeline YAML |
 | 6 | **Observable** | App Insights, Log Analytics, alerts |
 | 7 | **GDPR-ready** | Classification, retention, erasure workflows |
+| 8 | **AI-ready by design** | Gold marts, feature tables, vector indexes, ML/LLM serving |
 
 ---
 
@@ -58,6 +59,13 @@ flowchart TB
         PBI["Power BI semantic model"]:::serve
     end
 
+    subgraph AI["AI / ML serving"]
+        AML["Azure ML training batch inference"]:::proc
+        SEARCH["Azure AI Search vector index"]:::serve
+        AOAI["Azure OpenAI"]:::serve
+        APP["Copilot API app"]:::serve
+    end
+
     subgraph GOV["Governance ops"]
         PUR["Microsoft Purview"]:::gov
         KV["Key Vault"]:::sec
@@ -76,6 +84,9 @@ flowchart TB
     SLV --> LH
     SLV --> WH --> GLD
     GLD --> PBI
+    SLV --> AML
+    GLD --> AML
+    GLD --> SEARCH --> AOAI --> APP
 
     LA_EVT -.-> DLQ
     ADF -.-> DLQ
@@ -89,7 +100,36 @@ flowchart TB
 
 ---
 
-## 3. Integration pattern matrix
+## 3. AI / ML / LLM extension
+
+```mermaid
+flowchart TB
+    classDef data fill:#E8F5E9,stroke:#388E3C,stroke-width:2px,color:#1B5E20
+    classDef ml fill:#EDE7F6,stroke:#5E35B1,stroke-width:2px,color:#311B92
+    classDef llm fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1
+
+    GOLD["Gold marts"]:::data
+    FEAT["Feature tables"]:::data
+    CORPUS["RAG corpus<br/>chunked docs"]:::data
+    AMLF["Azure ML feature / training"]:::ml
+    BATCH["Batch inference"]:::ml
+    INDEX["AI Search vector index"]:::llm
+    GPT["Azure OpenAI"]:::llm
+    APPS["Internal copilots / scoring APIs"]:::llm
+
+    GOLD --> FEAT --> AMLF --> BATCH --> APPS
+    GOLD --> CORPUS --> INDEX --> GPT --> APPS
+```
+
+| Workload | Recommended Azure pattern | Data dependency |
+|----------|---------------------------|-----------------|
+| Predictive ML | Fabric notebooks + Azure ML jobs | Gold feature tables |
+| RAG / enterprise search | PySpark chunking + AI Search + Azure OpenAI | Curated documents in Silver / Gold |
+| Agent / copilot API | APIM + Azure OpenAI + Search | Vector index + governed source docs |
+
+---
+
+## 4. Integration pattern matrix
 
 | Pattern | When to use | Azure services | Sample in repo |
 |---------|-------------|----------------|----------------|
@@ -115,7 +155,7 @@ flowchart LR
 
 ---
 
-## 4. CI/CD deployment flow
+## 5. CI/CD deployment flow
 
 ```mermaid
 sequenceDiagram

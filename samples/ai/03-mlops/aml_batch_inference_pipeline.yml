@@ -1,0 +1,30 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+type: pipeline
+display_name: customer-churn-batch-inference
+experiment_name: vmo-ai-platform
+
+settings:
+  default_compute: azureml:cpu-cluster
+  continue_on_step_failure: false
+
+jobs:
+  score_customer_churn:
+    type: command
+    code: .
+    command: >-
+      python score_batch.py
+      --input_data azureml:customer360_features@latest
+      --output_path ${{outputs.scored_output}}
+    environment: azureml:vmo-ml-inference:1
+    outputs:
+      scored_output:
+        mode: rw_mount
+
+  publish_predictions:
+    type: command
+    code: .
+    command: >-
+      python publish_predictions.py
+      --input_path ${{parent.jobs.score_customer_churn.outputs.scored_output}}
+      --target_table mart.customer_churn_scores
+    environment: azureml:vmo-ml-inference:1
