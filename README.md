@@ -114,6 +114,67 @@ flowchart LR
 
 ---
 
+## ETL engineering — Python · PySpark · SQL
+
+Industry-standard medallion code on ADF + Fabric + Warehouse.
+
+```mermaid
+flowchart TB
+    classDef py fill:#FFE082,stroke:#FFA000,color:#E65100
+    classDef spark fill:#FFAB91,stroke:#E64A19,color:#BF360C
+    classDef sql fill:#90CAF9,stroke:#1565C0,color:#0D47A1
+    classDef adf fill:#C5E1A5,stroke:#689F38,color:#33691E
+
+    subgraph E["① Extract → Bronze"]
+        P1["Python REST → ADLS"]:::py
+        A1["ADF SFTP Copy"]:::adf
+    end
+
+    subgraph T["② Bronze → Silver"]
+        S1["PySpark conform MERGE"]:::spark
+        S2["PySpark SCD2 dim"]:::spark
+    end
+
+    subgraph L["③ Silver → Gold"]
+        Q1["SQL + Python DQ gate"]:::sql
+        G1["T-SQL mart MERGE"]:::sql
+    end
+
+    P1 --> S1
+    A1 --> S1
+    S1 --> S2 --> Q1 --> G1
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant ADF as Data Factory
+    participant PY as Python
+    participant SP as PySpark
+    participant WH as Warehouse SQL
+
+    PY->>ADF: Bronze landed
+    ADF->>SP: Notebook conform orders
+    SP->>SP: Delta MERGE silver
+    SP->>SP: SCD2 customer
+    SP->>WH: DQ gate PASS
+    WH->>WH: MERGE mart.sales_daily
+```
+
+| Step | Lang | Sample |
+|------|------|--------|
+| REST → Bronze | Python | [`samples/etl/01-ingest/python_rest_to_bronze.py`](samples/etl/01-ingest/python_rest_to_bronze.py) |
+| SFTP → Bronze | ADF | [`samples/data-factory/pipeline_bronze_ingest.json`](samples/data-factory/pipeline_bronze_ingest.json) |
+| Conform orders | PySpark | [`samples/etl/02-bronze-to-silver/pyspark_conform_orders.py`](samples/etl/02-bronze-to-silver/pyspark_conform_orders.py) |
+| SCD2 customer | PySpark | [`samples/etl/02-bronze-to-silver/pyspark_scd2_customer.py`](samples/etl/02-bronze-to-silver/pyspark_scd2_customer.py) |
+| Sales mart | T-SQL | [`samples/etl/03-silver-to-gold/sql_mart_sales_daily.sql`](samples/etl/03-silver-to-gold/sql_mart_sales_daily.sql) |
+| DQ gate | SQL + Python | [`samples/etl/04-data-quality/`](samples/etl/04-data-quality/) |
+| Orchestration | ADF | [`samples/etl/05-orchestration/adf_master_medallion_pipeline.json`](samples/etl/05-orchestration/adf_master_medallion_pipeline.json) |
+
+→ Full guide: [`docs/09-etl-engineering-pipeline.md`](docs/09-etl-engineering-pipeline.md) · [`samples/etl/README.md`](samples/etl/README.md)
+
+---
+
 ## Integration patterns
 
 ```mermaid
@@ -142,8 +203,8 @@ sequenceDiagram
 |---------|--------|
 | Event-driven ingest | [`samples/iac/modules/logicapp.bicep`](samples/iac/modules/logicapp.bicep) |
 | Scheduled API sync | [`samples/logic-apps/scheduled-crm-erp-sync.json`](samples/logic-apps/scheduled-crm-erp-sync.json) |
-| Batch SFTP → Bronze | [`samples/data-factory/pipeline_bronze_ingest.json`](samples/data-factory/pipeline_bronze_ingest.json) |
-| Bronze → Silver | [`samples/fabric/bronze_to_silver_orders.py`](samples/fabric/bronze_to_silver_orders.py) |
+| Batch SFTP → Bronze | [`samples/etl/`](samples/etl/) |
+| Bronze → Silver → Gold | [`samples/etl/02-bronze-to-silver/`](samples/etl/02-bronze-to-silver/) |
 
 ---
 
@@ -258,6 +319,7 @@ xychart-beta
 | [`docs/05-data-governance-gdpr.md`](docs/05-data-governance-gdpr.md) | Governance |
 | [`docs/06-cicd-iac-devops.md`](docs/06-cicd-iac-devops.md) | CI/CD |
 | [`docs/07-monitoring-reliability.md`](docs/07-monitoring-reliability.md) | Observability |
+| [`docs/09-etl-engineering-pipeline.md`](docs/09-etl-engineering-pipeline.md) | **ETL code — Python / PySpark / SQL** |
 
 ---
 

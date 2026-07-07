@@ -1,0 +1,69 @@
+{
+  "name": "pl_master_medallion_daily",
+  "properties": {
+    "description": "Orchestrate bronze ingest → PySpark silver → SQL gold → DQ gate",
+    "activities": [
+      {
+        "name": "Bronze ingest SFTP",
+        "type": "ExecutePipeline",
+        "dependsOn": [],
+        "typeProperties": {
+          "pipeline": { "referenceName": "pl_bronze_ingest_client_files", "type": "PipelineReference" },
+          "waitOnCompletion": true
+        }
+      },
+      {
+        "name": "PySpark conform orders",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{ "activity": "Bronze ingest SFTP", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "notebookPath": "/etl/02-bronze-to-silver/pyspark_conform_orders",
+          "baseParameters": { "run_date": "@formatDateTime(utcnow(), 'yyyy-MM-dd')" }
+        },
+        "linkedServiceName": { "referenceName": "ls_fabric_spark", "type": "LinkedServiceReference" }
+      },
+      {
+        "name": "PySpark SCD2 customer",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{ "activity": "PySpark conform orders", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "notebookPath": "/etl/02-bronze-to-silver/pyspark_scd2_customer"
+        },
+        "linkedServiceName": { "referenceName": "ls_fabric_spark", "type": "LinkedServiceReference" }
+      },
+      {
+        "name": "DQ gate SQL",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [{ "activity": "PySpark SCD2 customer", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "storedProcedureName": "etl.usp_dq_gate_checks"
+        },
+        "linkedServiceName": { "referenceName": "ls_fabric_warehouse", "type": "LinkedServiceReference" }
+      },
+      {
+        "name": "Gold mart sales daily",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [{ "activity": "DQ gate SQL", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "storedProcedureName": "mart.usp_load_sales_daily"
+        },
+        "linkedServiceName": { "referenceName": "ls_fabric_warehouse", "type": "LinkedServiceReference" }
+      },
+      {
+        "name": "Log pipeline run",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [{ "activity": "Gold mart sales daily", "dependencyConditions": ["Succeeded", "Failed"] }],
+        "typeProperties": {
+          "storedProcedureName": "etl.usp_log_pipeline_run",
+          "storedProcedureParameters": {
+            "pipeline_name": { "value": "pl_master_medallion_daily", "type": "String" },
+            "status": { "value": "@activity('Gold mart sales daily').status", "type": "String" },
+            "correlation_id": { "value": "@pipeline().RunId", "type": "String" }
+          }
+        },
+        "linkedServiceName": { "referenceName": "ls_metadata_sql", "type": "LinkedServiceReference" }
+      }
+    ],
+    "annotations": ["medallion", "daily", "owner:data-engineering"]
+  }
+}

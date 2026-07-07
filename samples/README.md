@@ -1,15 +1,18 @@
 # Engineering code samples
 
-Runnable, illustrative samples aligned to the VMO Azure integration & data platform JD.
+Runnable samples for the VMO Azure data platform.
 
 | Folder | What it demonstrates |
 |--------|----------------------|
-| [`iac/`](iac/) | Bicep modules — Storage, Event Grid, Logic App, APIM, Key Vault |
-| [`logic-apps/`](logic-apps/) | Event-driven & scheduled integration workflows |
-| [`data-factory/`](data-factory/) | ADF pipeline JSON — batch medallion ingest |
-| [`fabric/`](fabric/) | Microsoft Fabric notebook — Bronze → Silver transform |
-| [`api-management/`](api-management/) | APIM policy — OAuth2 + rate limit |
-| [`governance/`](governance/) | Purview lineage stub + GDPR retention SQL |
-| [`devops/`](devops/) | Azure DevOps CI/CD pipeline YAML |
+| [**`etl/`**](etl/) | **Medallion ETL — Python, PySpark, T-SQL, ADF** (start here) |
+| [`iac/`](iac/) | Bicep — Storage, Event Grid, Logic App, Key Vault |
+| [`logic-apps/`](logic-apps/) | Event-driven and scheduled integration |
+| [`data-factory/`](data-factory/) | ADF bronze ingest pipeline |
+| [`fabric/`](fabric/) | Legacy path — see `etl/02-bronze-to-silver/` |
+| [`api-management/`](api-management/) | APIM OAuth2 + rate limit |
+| [`governance/`](governance/) | Purview lineage + GDPR SQL |
+| [`devops/`](devops/) | Azure DevOps CI/CD YAML |
 
-All samples use **placeholder** resource names and contain **no secrets**.
+ETL visual guide: [`docs/09-etl-engineering-pipeline.md`](../docs/09-etl-engineering-pipeline.md)
+
+All samples use placeholder resource names and contain **no secrets**.
