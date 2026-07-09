@@ -49,6 +49,6 @@
         "linkedServiceName": { "referenceName": "ls_metadata_sql", "type": "LinkedServiceReference" }
       }
     ],
-    "annotations": [ "medallion:bronze", "client:vmo-retail", "owner:data-engineering" ]
+    "annotations": [ "medallion:bronze", "client:retail", "owner:data-engineering" ]
   }
 }

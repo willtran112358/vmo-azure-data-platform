@@ -1,6 +1,6 @@
 # ETL engineering samples — Azure medallion pipeline
 
-Industry-standard **extract → bronze → silver → gold → quality gate** code for the VMO Azure stack.
+Industry-standard **extract → bronze → silver → gold → quality gate** code for the Azure data stack.
 
 ```mermaid
 flowchart LR

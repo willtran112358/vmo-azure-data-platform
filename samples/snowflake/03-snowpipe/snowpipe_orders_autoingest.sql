@@ -1,5 +1,5 @@
 -- Snowpipe — auto-ingest parquet from ADLS when Event Grid notifies Snowflake
-USE DATABASE VMO_DP;
+USE DATABASE DTX_DP;
 USE SCHEMA BRONZE;
 
 CREATE TABLE IF NOT EXISTS orders_raw (

@@ -2,11 +2,11 @@
   "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
   "contentVersion": "1.0.0.0",
   "metadata": {
-    "description": "Scheduled CRM → ERP order sync — illustrative Logic App for VMO client integration"
+    "description": "Scheduled CRM → ERP order sync — illustrative Logic App for enterprise client integration"
   },
   "parameters": {
     "crmBaseUrl": { "type": "String", "defaultValue": "https://api.client-crm.example.com" },
-    "erpWebhookUrl": { "type": "String", "defaultValue": "https://apim.vmo-client.azure-api.net/erp/orders" }
+    "erpWebhookUrl": { "type": "String", "defaultValue": "https://apim.client.azure-api.net/erp/orders" }
   },
   "triggers": {
     "Every_15_minutes": {

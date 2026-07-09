@@ -1,5 +1,5 @@
 -- Silver layer — MERGE conformed orders from bronze (industry standard Snowflake SQL)
-USE DATABASE VMO_DP;
+USE DATABASE DTX_DP;
 USE SCHEMA SILVER;
 
 CREATE TABLE IF NOT EXISTS orders (

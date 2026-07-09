@@ -1,5 +1,5 @@
 -- Gold mart — Dynamic Table (Snowflake native incremental refresh)
-USE DATABASE VMO_DP;
+USE DATABASE DTX_DP;
 USE SCHEMA GOLD;
 
 CREATE OR REPLACE DYNAMIC TABLE sales_daily

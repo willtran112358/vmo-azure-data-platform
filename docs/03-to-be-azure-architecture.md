@@ -197,7 +197,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Dev as VMO Engineer
+    participant Dev as Platform Engineer
     participant GH as Git repo
     participant ADO as Azure DevOps
     participant AZ as Azure RG

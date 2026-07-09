@@ -16,7 +16,7 @@ def get_connection() -> snowflake.connector.SnowflakeConnection:
         user=os.environ["SNOWFLAKE_USER"],
         password=os.environ["SNOWFLAKE_PASSWORD"],
         warehouse=os.environ.get("SNOWFLAKE_WAREHOUSE", "WH_LOAD"),
-        database=os.environ.get("SNOWFLAKE_DATABASE", "VMO_DP"),
+        database=os.environ.get("SNOWFLAKE_DATABASE", "DTX_DP"),
         schema=os.environ.get("SNOWFLAKE_SCHEMA", "BRONZE"),
         role=os.environ.get("SNOWFLAKE_ROLE", "LOADER"),
     )

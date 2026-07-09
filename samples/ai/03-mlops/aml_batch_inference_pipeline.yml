@@ -1,7 +1,7 @@
 $schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
 type: pipeline
 display_name: customer-churn-batch-inference
-experiment_name: vmo-ai-platform
+experiment_name: dtx-ai-platform
 
 settings:
   default_compute: azureml:cpu-cluster
@@ -15,7 +15,7 @@ jobs:
       python score_batch.py
       --input_data azureml:customer360_features@latest
       --output_path ${{outputs.scored_output}}
-    environment: azureml:vmo-ml-inference:1
+    environment: azureml:dtx-ml-inference:1
     outputs:
       scored_output:
         mode: rw_mount
@@ -27,4 +27,4 @@ jobs:
       python publish_predictions.py
       --input_path ${{parent.jobs.score_customer_churn.outputs.scored_output}}
       --target_table mart.customer_churn_scores
-    environment: azureml:vmo-ml-inference:1
+    environment: azureml:dtx-ml-inference:1

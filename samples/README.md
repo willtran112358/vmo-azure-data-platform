@@ -1,6 +1,6 @@
 # Engineering code samples
 
-Runnable samples for the VMO Azure data platform.
+Runnable samples for the Enterprise Azure Data Platform.
 
 | Folder | What it demonstrates |
 |--------|----------------------|

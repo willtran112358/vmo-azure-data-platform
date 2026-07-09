@@ -1,5 +1,5 @@
 # Fabric notebook — Bronze → Silver conformed orders
-# Illustrative PySpark for Microsoft Fabric Lakehouse (VMO client retail domain)
+# Illustrative PySpark for Microsoft Fabric Lakehouse (enterprise client retail domain)
 
 from pyspark.sql import functions as F
 from pyspark.sql.types import StructType, StructField, StringType, DecimalType, TimestampType

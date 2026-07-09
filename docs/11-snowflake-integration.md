@@ -130,7 +130,7 @@ flowchart LR
 
 | Layer | ADLS path | Snowflake object |
 |-------|-----------|------------------|
-| Bronze | `abfss://bronze@stvmodp/orders/` | `bronze.orders_raw` (Snowpipe target) |
+| Bronze | `abfss://bronze@stdtxdp/orders/` | `bronze.orders_raw` (Snowpipe target) |
 | Silver | — (transform in Snowflake) | `silver.orders` (typed, deduped) |
 | Gold | optional export back to ADLS | `gold.sales_daily` |
 

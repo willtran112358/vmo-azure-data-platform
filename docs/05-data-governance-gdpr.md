@@ -12,7 +12,7 @@ flowchart TB
 
     DPO["Data Protection Officer"]:::people
     STEWARD["Data Steward client"]:::people
-    ENG["VMO Data Engineer"]:::people
+    ENG["Data Engineer"]:::people
 
     PUR["Microsoft Purview"]:::tool
     PBI["Power BI workspace"]:::tool

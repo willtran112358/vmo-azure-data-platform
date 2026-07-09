@@ -11,12 +11,12 @@
     <validate-jwt header-name="Authorization" failed-validation-httpcode="401" require-scheme="Bearer">
       <openid-config url="https://login.microsoftonline.com/{{tenant-id}}/v2.0/.well-known/openid-configuration" />
       <audiences>
-        <audience>api://vmo-data-platform</audience>
+        <audience>api://dtx-data-platform</audience>
       </audiences>
     </validate-jwt>
     <rate-limit-by-key calls="1000" renewal-period="60" counter-key="@(context.Subscription.Id)" />
     <quota-by-key calls="50000" renewal-period="86400" counter-key="@(context.Subscription.Id)" />
-    <set-backend-service base-url="https://func-vmo-integration.azurewebsites.net/api" />
+    <set-backend-service base-url="https://func-dtx-integration.azurewebsites.net/api" />
   </inbound>
   <backend>
     <base />
@@ -24,7 +24,7 @@
   <outbound>
     <base />
     <set-header name="X-Processed-By" exists-action="override">
-      <value>VMO-APIM</value>
+      <value>DTX-APIM</value>
     </set-header>
   </outbound>
   <on-error>

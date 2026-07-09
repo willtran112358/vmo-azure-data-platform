@@ -1,6 +1,6 @@
 # 04 — Database design and entity-relationship model
 
-> Canonical **integration metadata + retail domain** model for a composite VMO client (multi-channel orders).
+> Canonical **integration metadata + retail domain** model for a composite enterprise client (multi-channel orders).
 
 ---
 

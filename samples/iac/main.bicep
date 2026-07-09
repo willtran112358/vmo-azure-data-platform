@@ -1,10 +1,10 @@
-@description('VMO Azure Data Platform — core integration landing zone')
+@description('Enterprise Azure Data Platform — core integration landing zone')
 param location string = resourceGroup().location
 param environment string = 'dev'
-param projectCode string = 'vmo-dp'
+param projectCode string = 'dtx-dp'
 
 var tags = {
-  company: 'VMO'
+  company: 'DigitalTransformTech'
   project: projectCode
   environment: environment
   managedBy: 'bicep'

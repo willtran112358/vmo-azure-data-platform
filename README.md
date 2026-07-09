@@ -1,4 +1,4 @@
-<h1 align="center">VMO Azure Data Platform</h1>
+<h1 align="center">Enterprise Azure Data Platform</h1>
 
 <p align="center">
   <em>Production-ready reference — Azure integration, lakehouse, Snowflake analytics, governance, and IaC.</em>
@@ -427,5 +427,5 @@ xychart-beta
 ---
 
 <p align="center">
-  <sub>VMO · Azure Data Platform · MIT License</sub>
+  <sub>Digital Transform Tech · Azure Data Platform · MIT License</sub>
 </p>

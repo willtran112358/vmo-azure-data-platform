@@ -1,10 +1,10 @@
-# 01 — Business context: VMO Azure integration and data platform
+# 01 — Business context: Azure integration and data platform
 
-> **VMO** is a Vietnam-based IT outsourcing company delivering integration, data engineering, and cloud solutions to global enterprise clients. This document frames the **business case** for a reusable Azure data and integration platform that VMO engineers deploy across client engagements.
+> A **digital transformation technology company** delivering integration, data engineering, and cloud solutions to enterprise clients. This document frames the **business case** for a reusable Azure data and integration platform deployed across client engagements.
 
 ---
 
-## 1. Why VMO needs a platform (not one-off scripts)
+## 1. Why the organization needs a platform (not one-off scripts)
 
 | Driver | Client expectation | Platform response |
 |--------|-------------------|-------------------|
@@ -21,15 +21,15 @@
 
 ```mermaid
 flowchart LR
-    classDef vmo fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
+    classDef delivery fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
     classDef client fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1
     classDef deliver fill:#FFF3E0,stroke:#EF6C00,stroke-width:2px,color:#E65100
 
-    DISC["Discovery and assessment"]:::vmo
-    DESIGN["Solution design ERD APIs"]:::vmo
-    BUILD["Build pipelines Logic Apps ADF Fabric"]:::vmo
-    GOV["Governance Purview GDPR"]:::vmo
-    HAND["Handover runbooks training"]:::vmo
+    DISC["Discovery and assessment"]:::delivery
+    DESIGN["Solution design ERD APIs"]:::delivery
+    BUILD["Build pipelines Logic Apps ADF Fabric"]:::delivery
+    GOV["Governance Purview GDPR"]:::delivery
+    HAND["Handover runbooks training"]:::delivery
 
     CLIENT["Client stakeholders IT Business DPO"]:::client
     PROD["Production integration platform"]:::deliver
@@ -41,15 +41,15 @@ flowchart LR
 
 ---
 
-## 3. JD scope mapped to platform capabilities
+## 3. Platform capability map
 
-| JD area | Platform capability | Repo reference |
-|---------|---------------------|----------------|
+| Capability area | Platform response | Repo reference |
+|-----------------|-------------------|----------------|
 | Logic Apps, Storage, APIM, Fabric | Integration edge + lakehouse | `docs/03-to-be-azure-architecture.md` |
 | API, event-driven, scheduled flows | Pattern matrix | `samples/logic-apps/`, `samples/data-factory/` |
 | GDPR compliance | Erasure workflow | `samples/governance/gdpr_subject_erasure.sql` |
 | Azure DevOps, Bicep, Terraform | IaC + pipeline | `samples/iac/`, `samples/devops/` |
-| Purview, Power BI | Lineage + gold marts | `samples/governance/`, `docs/04-database-design-erd.md` |
+| Purview, Power BI, Snowflake | Lineage + analytics | `docs/11-snowflake-integration.md` |
 
 ---
 

@@ -2,7 +2,7 @@
 
 ---
 
-## 1. VMO delivery squad (typical engagement)
+## 1. Delivery squad (typical engagement)
 
 ```mermaid
 flowchart TB
@@ -52,7 +52,7 @@ flowchart TB
 title: Skills coverage — Azure Data Integration JD
 ---
 radar
-    title VMO Azure Platform JD fit
+    title Azure Data Platform skills
     Logic Apps: 95
     Microsoft Fabric: 85
     Azure Data Factory: 90

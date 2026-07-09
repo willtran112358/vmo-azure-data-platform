@@ -37,7 +37,7 @@
           ],
           "logSettings": { "logDestination": "ActivityOutput" }
         },
-        "linkedServiceName": { "referenceName": "ls_snowflake_vmo", "type": "LinkedServiceReference" }
+        "linkedServiceName": { "referenceName": "ls_snowflake_dtx", "type": "LinkedServiceReference" }
       }
     ],
     "annotations": ["snowflake", "hybrid-azure", "medallion:bronze-to-silver"]

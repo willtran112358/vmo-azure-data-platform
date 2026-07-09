@@ -17,13 +17,13 @@ class LineageEdge:
 def build_lineage_for_order_pipeline() -> List[LineageEdge]:
     return [
         LineageEdge(
-            "azure://stvmodp/sftp/partner/orders",
-            "azure://stvmodp/bronze/orders",
+            "azure://stdtxdp/sftp/partner/orders",
+            "azure://stdtxdp/bronze/orders",
             "pl_bronze_ingest_client_files",
             "ADF",
         ),
         LineageEdge(
-            "azure://stvmodp/bronze/orders",
+            "azure://stdtxdp/bronze/orders",
             "fabric://lakehouse/silver_orders",
             "nb_bronze_to_silver_orders",
             "FabricNotebook",

@@ -1,4 +1,4 @@
-# 02 — As-is integration landscape (typical client before VMO)
+# 02 — As-is integration landscape (typical client before modernization)
 
 > Composite view from multiple retail and logistics client assessments.
 

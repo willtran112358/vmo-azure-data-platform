@@ -9,8 +9,8 @@ trigger:
       - samples/logic-apps/**
 
 variables:
-  azureServiceConnection: vmo-sc-data-platform
-  resourceGroup: rg-vmo-dp-dev
+  azureServiceConnection: dtx-sc-data-platform
+  resourceGroup: rg-dtx-dp-dev
   location: southeastasia
 
 stages:
@@ -30,14 +30,14 @@ stages:
                 az deployment group what-if \
                   --resource-group $(resourceGroup) \
                   --template-file samples/iac/main.bicep \
-                  --parameters environment=dev projectCode=vmo-dp
+                  --parameters environment=dev projectCode=dtx-dp
 
   - stage: DeployDev
     dependsOn: Validate
     condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
     jobs:
       - deployment: Deploy
-        environment: vmo-dp-dev
+        environment: dtx-dp-dev
         pool: { vmImage: ubuntu-latest }
         strategy:
           runOnce:
@@ -54,4 +54,4 @@ stages:
                     location: $(location)
                     templateLocation: Linked artifact
                     csmFile: samples/iac/main.bicep
-                    overrideParameters: -environment dev -projectCode vmo-dp
+                    overrideParameters: -environment dev -projectCode dtx-dp

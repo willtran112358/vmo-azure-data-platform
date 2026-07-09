@@ -40,15 +40,15 @@ gitGraph
 
 | Environment | Resource group | Approval | Automated tests |
 |-------------|----------------|----------|-----------------|
-| **dev** | `rg-vmo-dp-dev` | None | Bicep what-if |
-| **staging** | `rg-vmo-dp-stg` | Tech lead | ADF trigger dry-run |
-| **prod** | `rg-vmo-dp-prd` | Client CAB | Synthetic Logic App ping |
+| **dev** | `rg-dtx-dp-dev` | None | Bicep what-if |
+| **staging** | `rg-dtx-dp-stg` | Tech lead | ADF trigger dry-run |
+| **prod** | `rg-dtx-dp-prd` | Client CAB | Synthetic Logic App ping |
 
 ---
 
 ## 3. IaC tool choice
 
-| Tool | Use in VMO engagements | Sample |
+| Tool | Use in client engagements | Sample |
 |------|------------------------|--------|
 | **Bicep** | Default for Azure-native teams | `samples/iac/` |
 | **ARM** | Legacy templates | Export from Bicep compile |

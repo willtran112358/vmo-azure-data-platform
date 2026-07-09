@@ -1,5 +1,5 @@
 -- External table — query ADLS bronze parquet without loading (Pattern C)
-USE DATABASE VMO_DP;
+USE DATABASE DTX_DP;
 USE SCHEMA BRONZE;
 
 CREATE OR REPLACE EXTERNAL TABLE ext_orders_parquet (
