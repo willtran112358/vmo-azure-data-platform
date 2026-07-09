@@ -1,7 +1,7 @@
 <h1 align="center">VMO Azure Data Platform</h1>
 
 <p align="center">
-  <em>Production-ready reference — integration, lakehouse, governance, and IaC on Microsoft Azure.</em>
+  <em>Production-ready reference — Azure integration, lakehouse, Snowflake analytics, governance, and IaC.</em>
 </p>
 
 <p align="center">
@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/Bicep-512BD4?style=flat-square"/>
   <img src="https://img.shields.io/badge/Purview-8661C5?style=flat-square"/>
   <img src="https://img.shields.io/badge/Power%20BI-F2C811?style=flat-square&logo=powerbi&logoColor=black"/>
+  <img src="https://img.shields.io/badge/Snowflake-29B5E8?style=flat-square&logo=snowflake&logoColor=white"/>
 </p>
 
 ---
@@ -20,8 +21,8 @@
 | | |
 |---|---|
 | **Region** | Azure Southeast Asia |
-| **Stack** | Logic Apps · Event Grid · APIM · ADF · ADLS Gen2 · Fabric · Purview · Azure ML · Azure OpenAI · AI Search · Power BI |
-| **Patterns** | API · event-driven · scheduled batch · medallion Bronze / Silver / Gold |
+| **Stack** | Logic Apps · Event Grid · APIM · ADF · ADLS Gen2 · Fabric · **Snowflake** · Purview · Azure ML · Azure OpenAI · AI Search · Power BI |
+| **Patterns** | API · event-driven · scheduled batch · medallion Bronze / Silver / Gold · **Azure + Snowflake hybrid** |
 | **Ops** | Bicep IaC · Azure DevOps · App Insights · Log Analytics |
 
 Connects CRM, ERP, partner SFTP, and REST APIs into a **governed lakehouse** with GDPR controls, lineage, automated deployment, and an **AI-ready data layer** for ML and LLM applications.
@@ -71,6 +72,11 @@ flowchart TB
         AIS["Azure AI Search"]:::serve
     end
 
+    subgraph SF["Snowflake analytics"]
+        PIPE["Snowpipe"]:::serve
+        SFSLV["Silver / Gold"]:::serve
+    end
+
     subgraph GOV["Governance"]
         PUR["Purview"]:::gov
         KV["Key Vault"]:::gov
@@ -84,6 +90,8 @@ flowchart TB
     LA --> BRZ
     ADF --> BRZ
     BRZ --> LH --> SLV --> WH --> GLD --> PBI
+    GLD --> PIPE --> SFSLV
+    BRZ -.-> PIPE
     SLV --> AML
     GLD --> AML
     GLD --> AIS --> AOAI
@@ -128,6 +136,57 @@ flowchart LR
 | ML orchestration | Azure ML pipeline YAML | [`samples/ai/aml_batch_inference_pipeline.yml`](samples/ai/aml_batch_inference_pipeline.yml) |
 
 → Full guide: [`docs/10-ai-ml-llm-platform.md`](docs/10-ai-ml-llm-platform.md)
+
+---
+
+## Snowflake hybrid integration
+
+Azure lands and orchestrates data; **Snowflake** serves elastic analytics — Snowpipe, external tables, MERGE, Dynamic Tables.
+
+```mermaid
+flowchart TB
+    classDef az fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1
+    classDef lake fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
+    classDef sf fill:#B3E5FC,stroke:#0288D1,stroke-width:2px,color:#01579B
+
+    ADF2["ADF / Logic Apps"]:::az
+    ADLS2["ADLS Gen2 medallion"]:::lake
+    EG2["Event Grid"]:::az
+    SI2["Storage Integration"]:::sf
+    SP2["Snowpipe"]:::sf
+    SLV2["Silver MERGE"]:::sf
+    GLD2["Gold Dynamic Table"]:::sf
+
+    ADF2 --> ADLS2
+    ADLS2 --> SI2 --> SP2
+    EG2 --> SP2
+    SP2 --> SLV2 --> GLD2
+```
+
+```mermaid
+flowchart LR
+    classDef a fill:#BBDEFB,stroke:#1976D2,color:#0D47A1
+    classDef b fill:#81D4FA,stroke:#0288D1,color:#01579B
+    classDef c fill:#4FC3F7,stroke:#0277BD,color:#01579B
+
+    P1["Snowpipe<br/>near-real-time"]:::a
+    P2["ADF Copy<br/>batch load"]:::a
+    P3["External tables<br/>zero-copy"]:::b
+    P4["MERGE + Dynamic Tables<br/>silver / gold"]:::c
+
+    P1 --> P4
+    P2 --> P4
+    P3 --> P4
+```
+
+| Pattern | Sample |
+|---------|--------|
+| Storage Integration + stage | [`samples/snowflake/01-storage-integration/`](samples/snowflake/01-storage-integration/) |
+| Snowpipe auto-ingest | [`samples/snowflake/03-snowpipe/snowpipe_orders_autoingest.sql`](samples/snowflake/03-snowpipe/snowpipe_orders_autoingest.sql) |
+| Silver / Gold SQL | [`samples/snowflake/04-transform/`](samples/snowflake/04-transform/) |
+| ADF Copy to Snowflake | [`samples/data-factory/pipeline_adf_copy_to_snowflake.json`](samples/data-factory/pipeline_adf_copy_to_snowflake.json) |
+
+→ Full guide: [`docs/11-snowflake-integration.md`](docs/11-snowflake-integration.md) · [`samples/snowflake/README.md`](samples/snowflake/README.md)
 
 ---
 
@@ -363,6 +422,7 @@ xychart-beta
 | [`docs/07-monitoring-reliability.md`](docs/07-monitoring-reliability.md) | Observability |
 | [`docs/09-etl-engineering-pipeline.md`](docs/09-etl-engineering-pipeline.md) | **ETL code — Python / PySpark / SQL** |
 | [`docs/10-ai-ml-llm-platform.md`](docs/10-ai-ml-llm-platform.md) | **AI / ML / LLM architecture and code** |
+| [`docs/11-snowflake-integration.md`](docs/11-snowflake-integration.md) | **Snowflake hybrid — Snowpipe, ADF, medallion** |
 
 ---
 

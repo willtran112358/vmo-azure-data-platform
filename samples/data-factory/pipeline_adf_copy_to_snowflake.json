@@ -1,0 +1,45 @@
+{
+  "name": "pl_copy_adls_bronze_to_snowflake",
+  "properties": {
+    "description": "Pattern B — ADF Copy from ADLS parquet to Snowflake table (batch)",
+    "activities": [
+      {
+        "name": "Copy ADLS to Snowflake",
+        "type": "Copy",
+        "dependsOn": [],
+        "policy": { "timeout": "0.30:00:00", "retry": 2 },
+        "typeProperties": {
+          "source": {
+            "type": "ParquetSource",
+            "storeSettings": { "type": "AzureBlobFSReadSettings", "recursive": true }
+          },
+          "sink": {
+            "type": "SnowflakeV2Sink",
+            "preCopyScript": "TRUNCATE TABLE IF EXISTS bronze.orders_staging",
+            "importSettings": { "type": "SnowflakeImportCopyCommand" }
+          },
+          "enableStaging": false,
+          "translator": { "type": "TabularTranslator", "typeConversion": true }
+        },
+        "inputs": [{ "referenceName": "ds_adls_bronze_orders_parquet", "type": "DatasetReference" }],
+        "outputs": [{ "referenceName": "ds_snowflake_orders_staging", "type": "DatasetReference" }]
+      },
+      {
+        "name": "Merge staging to silver",
+        "type": "Script",
+        "dependsOn": [{ "activity": "Copy ADLS to Snowflake", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "scripts": [
+            {
+              "type": "NonQuery",
+              "text": "CALL silver.usp_merge_orders_from_staging();"
+            }
+          ],
+          "logSettings": { "logDestination": "ActivityOutput" }
+        },
+        "linkedServiceName": { "referenceName": "ls_snowflake_vmo", "type": "LinkedServiceReference" }
+      }
+    ],
+    "annotations": ["snowflake", "hybrid-azure", "medallion:bronze-to-silver"]
+  }
+}

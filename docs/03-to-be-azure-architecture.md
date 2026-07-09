@@ -16,6 +16,7 @@
 | 6 | **Observable** | App Insights, Log Analytics, alerts |
 | 7 | **GDPR-ready** | Classification, retention, erasure workflows |
 | 8 | **AI-ready by design** | Gold marts, feature tables, vector indexes, ML/LLM serving |
+| 9 | **Snowflake-ready hybrid** | ADLS landing + Snowpipe / ADF Copy + Snowflake transforms |
 
 ---
 
@@ -66,6 +67,12 @@ flowchart TB
         APP["Copilot API app"]:::serve
     end
 
+    subgraph SNOW["Snowflake analytics"]
+        SI["Storage Integration ADLS"]:::serve
+        PIPE["Snowpipe"]:::proc
+        SFG["Silver Gold Dynamic Tables"]:::serve
+    end
+
     subgraph GOV["Governance ops"]
         PUR["Microsoft Purview"]:::gov
         KV["Key Vault"]:::sec
@@ -87,6 +94,8 @@ flowchart TB
     SLV --> AML
     GLD --> AML
     GLD --> SEARCH --> AOAI --> APP
+    GLD --> SI --> PIPE --> SFG
+    BRZ -.-> SI
 
     LA_EVT -.-> DLQ
     ADF -.-> DLQ
@@ -127,9 +136,37 @@ flowchart TB
 | RAG / enterprise search | PySpark chunking + AI Search + Azure OpenAI | Curated documents in Silver / Gold |
 | Agent / copilot API | APIM + Azure OpenAI + Search | Vector index + governed source docs |
 
+See also: [`11-snowflake-integration.md`](11-snowflake-integration.md)
+
 ---
 
-## 4. Integration pattern matrix
+## 4. Snowflake hybrid lane
+
+```mermaid
+flowchart LR
+    classDef az fill:#E3F2FD,stroke:#1565C0,color:#0D47A1
+    classDef sf fill:#B3E5FC,stroke:#0288D1,color:#01579B
+
+    ADLS[(ADLS Gen2)]:::az
+    ADF["ADF Copy"]:::az
+    SP["Snowpipe"]:::sf
+    SLV["silver.orders"]:::sf
+    GLD["gold.sales_daily"]:::sf
+
+    ADLS --> SP --> SLV --> GLD
+    ADF --> ADLS
+    ADF -.->|Pattern B| SLV
+```
+
+| Pattern | Azure | Snowflake | Sample |
+|---------|-------|-----------|--------|
+| Snowpipe | Event Grid + ADLS | `AUTO_INGEST` pipe | `samples/snowflake/03-snowpipe/` |
+| ADF Copy | Copy activity | Staging + MERGE | `samples/data-factory/pipeline_adf_copy_to_snowflake.json` |
+| External tables | ADLS parquet | `EXTERNAL TABLE` | `samples/snowflake/02-external-tables/` |
+
+---
+
+## 5. Integration pattern matrix
 
 | Pattern | When to use | Azure services | Sample in repo |
 |---------|-------------|----------------|----------------|
@@ -155,7 +192,7 @@ flowchart LR
 
 ---
 
-## 5. CI/CD deployment flow
+## 6. CI/CD deployment flow
 
 ```mermaid
 sequenceDiagram
