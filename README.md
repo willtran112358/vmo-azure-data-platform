@@ -1,7 +1,7 @@
 <h1 align="center">Enterprise Azure Data Platform</h1>
 
 <p align="center">
-  <em>Production-ready reference — Azure integration, lakehouse, Snowflake analytics, governance, and IaC.</em>
+  <em>Production-ready reference for a digital transformation technology company — Azure integration, lakehouse, Snowflake analytics, governance, and IaC.</em>
 </p>
 
 <p align="center">
